@@ -113,7 +113,7 @@ class _HomePageState extends State<HomePage> {
                     child: const Text('메뉴 모두 지우기'),
                   ),
                   PopupMenuItem(
-                    onTap: () => showLicensePage(context: context, applicationName: '오늘 뭐 먹지'),
+                    onTap: () => showLicensePage(context: context, applicationName: '메뉴 뽑기'),
                     child: const Text('오픈소스 라이선스'),
                   ),
                 ],
