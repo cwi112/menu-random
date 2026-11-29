@@ -171,7 +171,7 @@ void main() {
     await tester.showKeyboard(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '김밥');
     await tester.pump(); // 글자가 들어가면 추가 버튼이 켜진다
-    await tester.tap(find.text('추가'));
+    await tester.tap(find.byTooltip('추가'));
     await tester.pump();
     expect(store.items, ['김밥']);
     expect(inputFocused(), isTrue);
@@ -196,8 +196,9 @@ void main() {
       ),
     );
 
-    // 지우고 되돌리기
-    await tester.tap(find.byTooltip('삭제').first);
+    // 왼쪽으로 밀어 지우고 되돌리기 (휴지통 버튼은 없음)
+    expect(find.byTooltip('삭제'), findsNothing);
+    await tester.drag(find.text('라면'), const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(store.items, ['우동']);
     await tester.tap(find.text('되돌리기'));
@@ -205,7 +206,7 @@ void main() {
     expect(store.items, ['라면', '우동']);
 
     // 다시 지우고 가만히 두면 3초 뒤 사라진다
-    await tester.tap(find.byTooltip('삭제').first);
+    await tester.drag(find.text('라면'), const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(find.text('되돌리기'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
