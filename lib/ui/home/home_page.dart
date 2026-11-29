@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,8 +13,8 @@ class HomePage extends StatefulWidget {
 
   final MenuStore store;
 
-  static const Duration rollDuration = Duration(milliseconds: 900);
-  static const Duration rollTick = Duration(milliseconds: 75);
+  /// 슬롯머신 릴에 지나가는 이름 수 (결과 포함).
+  static const int reelLength = 24;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -25,39 +23,23 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   MenuStore get _store => widget.store;
 
-  Timer? _rollTimer;
-  String? _rollingName;
+  /// 도는 중인 릴. 멈춰 있으면 null.
+  List<String>? _reel;
 
-  bool get _rolling => _rollTimer != null;
-
-  @override
-  void dispose() {
-    _rollTimer?.cancel();
-    super.dispose();
-  }
+  bool get _rolling => _reel != null;
 
   void _pick() {
-    HapticFeedback.selectionClick();
-    final ticks = HomePage.rollDuration.inMilliseconds ~/ HomePage.rollTick.inMilliseconds;
+    // 결과를 먼저 정하고, 릴은 무작위 이름들을 지나 그 결과에서 멈춘다.
+    final result = _store.pick();
+    if (result == null) return;
     setState(() {
-      _rollingName = _store.randomItem();
-      // 메뉴 이름을 잠깐 섞어 보여 준 뒤 결과를 낸다.
-      _rollTimer = Timer.periodic(HomePage.rollTick, (timer) {
-        if (_store.isEmpty) {
-          timer.cancel();
-          setState(() => _rollTimer = null);
-          return;
-        }
-        if (timer.tick < ticks) {
-          setState(() => _rollingName = _store.randomItem());
-          return;
-        }
-        timer.cancel();
-        setState(() => _rollTimer = null);
-        _store.pick();
-        HapticFeedback.mediumImpact();
-      });
+      _reel = [for (var i = 0; i < HomePage.reelLength - 1; i++) _store.randomItem(), result];
     });
+  }
+
+  void _onReelEnd() {
+    setState(() => _reel = null);
+    HapticFeedback.mediumImpact();
   }
 
   AddResult _add(String name) {
@@ -136,9 +118,10 @@ class _HomePageState extends State<HomePage> {
                 sliver: SliverList.list(
                   children: [
                     PickCard(
-                      name: _rolling ? _rollingName : _store.lastPick,
-                      rolling: _rolling,
+                      name: _store.lastPick,
                       hasMenus: items.isNotEmpty,
+                      reel: _reel,
+                      onReelEnd: _onReelEnd,
                     ),
                     const SizedBox(height: 20),
                     MenuInput(onSubmit: _add),

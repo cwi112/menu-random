@@ -7,6 +7,7 @@ import 'package:menu_random/core/theme/app_theme.dart';
 import 'package:menu_random/core/utils/asset_licenses.dart';
 import 'package:menu_random/menu/menu_store.dart';
 import 'package:menu_random/ui/home/home_page.dart';
+import 'package:menu_random/ui/home/widgets/slot_reel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<MenuStore> newStore([Map<String, Object> saved = const {}]) async {
@@ -110,9 +111,35 @@ void main() {
     await tester.pump();
     expect(find.text('두구두구…'), findsOneWidget);
 
-    await tester.pump(HomePage.rollDuration + HomePage.rollTick);
+    await tester.pump(SlotReel.defaultDuration);
     await tester.pumpAndSettle();
     expect(find.text('오늘 점심은'), findsOneWidget);
     expect(find.text('마라탕!'), findsOneWidget);
+  });
+
+  testWidgets('빈 공간을 누르면 키보드가 내려가고, 추가 버튼은 키보드를 유지한다', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = await newStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(store: store),
+      ),
+    );
+    bool inputFocused() => tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
+
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), '김밥');
+    await tester.tap(find.byTooltip('추가'));
+    await tester.pump();
+    expect(store.items, ['김밥']);
+    expect(inputFocused(), isTrue);
+
+    await tester.tap(find.text('메뉴 목록 1개'));
+    await tester.pump();
+    expect(inputFocused(), isFalse);
   });
 }

@@ -43,13 +43,18 @@ class _MenuInputState extends State<MenuInput> {
             inputFormatters: [LengthLimitingTextInputFormatter(MenuStore.maxNameLength)],
             decoration: const InputDecoration(hintText: '메뉴 이름 (예: 김치찌개)'),
             onSubmitted: (_) => _submit(),
+            // 입력칸 밖(빈 공간 등)을 누르면 키보드를 내린다.
+            onTapOutside: (_) => _focus.unfocus(),
           ),
         ),
-        IconButton.filled(
-          tooltip: '추가',
-          onPressed: _submit,
-          icon: const Icon(Icons.add_rounded),
-          style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+        // 추가 버튼은 입력칸의 일부로 쳐서, 눌러도 키보드가 내려갔다 올라오지 않게 한다.
+        TextFieldTapRegion(
+          child: IconButton.filled(
+            tooltip: '추가',
+            onPressed: _submit,
+            icon: const Icon(Icons.add_rounded),
+            style: IconButton.styleFrom(minimumSize: const Size(52, 52)),
+          ),
         ),
       ],
     );
