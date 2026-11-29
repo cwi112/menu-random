@@ -177,7 +177,11 @@ class _HomePageState extends State<HomePage> {
                   : _rolling
                   ? () {}
                   : _pick,
-              icon: RollingDice(size: 30, rolling: _rolling, duration: SlotReel.defaultDuration),
+              // 굴러갈 때 모서리가 글자에 닿지 않게 오른쪽을 띄운다.
+              icon: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: RollingDice(size: 24, rolling: _rolling, duration: SlotReel.defaultDuration),
+              ),
               label: const Text('메뉴 뽑기'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
