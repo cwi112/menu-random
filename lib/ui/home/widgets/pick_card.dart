@@ -23,6 +23,7 @@ class PickCard extends StatelessWidget {
   final VoidCallback? onReelEnd;
 
   static const double _nameHeight = 48;
+  static const double _textAreaHeight = 76; // 문구 한 줄 + 이름
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +33,7 @@ class PickCard extends StatelessWidget {
       color: scheme.onPrimaryContainer,
       fontWeight: FontWeight.w700,
     );
+    final captionStyle = text.bodyLarge?.copyWith(color: scheme.onPrimaryContainer);
     final reel = this.reel;
     final name = this.name;
     final caption = switch ((name, reel)) {
@@ -46,24 +48,35 @@ class PickCard extends StatelessWidget {
         children: [
           const EmojiImage(AppEmoji.plate, size: 72),
           const SizedBox(height: 12),
-          Text(caption, style: text.bodyLarge?.copyWith(color: scheme.onPrimaryContainer)),
-          // 이름 자리는 늘 같은 높이로 두어 카드가 들썩이지 않게 한다.
+          // 문구+이름 영역은 늘 같은 높이로 두어 카드가 들썩이지 않게 한다.
+          // 이름이 없을 때(아직 안 뽑음)는 문구만 이 영역 가운데에 둔다.
           SizedBox(
-            height: _nameHeight,
-            child: reel != null
-                ? SlotReel(
-                    // 뽑을 때마다 새 목록 → 새 릴로 처음부터 돈다.
-                    key: ObjectKey(reel),
-                    items: reel,
-                    style: nameStyle,
-                    itemHeight: _nameHeight,
-                    onEnd: onReelEnd ?? () {},
-                  )
-                : Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(name == null ? '' : '$name!', style: nameStyle),
-                    ),
+            height: _textAreaHeight,
+            child: reel == null && name == null
+                ? Center(child: Text(caption, style: captionStyle, textAlign: TextAlign.center))
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(caption, style: captionStyle),
+                      SizedBox(
+                        height: _nameHeight,
+                        child: reel != null
+                            ? SlotReel(
+                                // 뽑을 때마다 새 목록 → 새 릴로 처음부터 돈다.
+                                key: ObjectKey(reel),
+                                items: reel,
+                                style: nameStyle,
+                                itemHeight: _nameHeight,
+                                onEnd: onReelEnd ?? () {},
+                              )
+                            : Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text('$name!', style: nameStyle),
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
           ),
         ],

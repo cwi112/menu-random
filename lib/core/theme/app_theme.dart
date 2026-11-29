@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// 앱 전체 색·글꼴. 화면에서는 여기 값만 쓴다.
 abstract final class AppTheme {
-  static const Color seed = Color(0xFFF57C00);
+  static const Color seed = Color(0xFF2E9D5B);
   static const String fontFamily = 'Pretendard';
 
   static ThemeData get light => _build(Brightness.light);
