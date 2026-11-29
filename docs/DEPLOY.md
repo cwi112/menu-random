@@ -101,7 +101,7 @@ Apple Developer → **Profiles** → **+** → Distribution의 **App Store Conne
 
 ### B-3. App Store Connect에 앱 만들기
 App Store Connect → **앱** → **+** → **신규 앱**
-- 플랫폼 iOS, 이름 `오늘 뭐 먹지` (App Store 전체에서 겹치면 안 됨. 쓰이고 있으면 `오늘 뭐 먹지 - 점심 뽑기` 등)
+- 플랫폼 iOS, 이름 `메뉴 뽑기` (App Store 전체에서 겹치면 안 됨. `오늘 뭐 먹지`는 이미 사용 중이었음)
 - 기본 언어 한국어, 번들 ID `com.menudraw.app` (B-1을 해야 목록에 나옴), SKU `menu-random`, 사용자 액세스 전체 액세스 → 생성
 - 만든 뒤 **앱 정보 → 일반 정보 → Apple ID**(숫자)를 `codemagic.yaml`의 `APP_STORE_APPLE_ID`에 넣는다
 
