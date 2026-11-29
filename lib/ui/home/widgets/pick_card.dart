@@ -53,7 +53,9 @@ class PickCard extends StatelessWidget {
           SizedBox(
             height: _textAreaHeight,
             child: reel == null && name == null
-                ? Center(child: Text(caption, style: captionStyle, textAlign: TextAlign.center))
+                ? Center(
+                    child: Text(caption, style: captionStyle, textAlign: TextAlign.center),
+                  )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

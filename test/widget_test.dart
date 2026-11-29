@@ -142,4 +142,36 @@ void main() {
     await tester.pump();
     expect(inputFocused(), isFalse);
   });
+
+  testWidgets('삭제 안내는 되돌릴 수 있고, 3초 뒤 저절로 사라진다', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = await newStore({
+      'menus': ['라면', '우동'],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(store: store),
+      ),
+    );
+
+    // 지우고 되돌리기
+    await tester.tap(find.byTooltip('삭제').first);
+    await tester.pumpAndSettle();
+    expect(store.items, ['우동']);
+    await tester.tap(find.text('되돌리기'));
+    await tester.pumpAndSettle();
+    expect(store.items, ['라면', '우동']);
+
+    // 다시 지우고 가만히 두면 3초 뒤 사라진다
+    await tester.tap(find.byTooltip('삭제').first);
+    await tester.pumpAndSettle();
+    expect(find.text('되돌리기'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('되돌리기'), findsNothing);
+  });
 }

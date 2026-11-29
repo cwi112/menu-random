@@ -81,7 +81,15 @@ class _HomePageState extends State<HomePage> {
   void _toast(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), action: action));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: action,
+          // 버튼(되돌리기)이 있으면 기본으로 계속 떠 있으므로, 3초 뒤 닫히게 한다.
+          persist: false,
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   @override
