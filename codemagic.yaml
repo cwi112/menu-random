@@ -28,7 +28,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.lunchpick.app
+        bundle_identifier: com.menudraw.app
       vars:
         # 앱의 Apple ID (App Store Connect → 앱 → 앱 정보 → "Apple ID", 숫자 10자리 정도).
         # 빌드 번호를 "이미 올라간 최신 번호 + 1"로 맞추는 데 쓴다. 0이면 pubspec.yaml의 번호를 그대로 쓴다.

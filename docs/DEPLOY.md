@@ -14,8 +14,8 @@ v1.0.0 태그 push ──▶ Codemagic: 테스트 → IPA 빌드(서명) → App
 |---|---|---|
 | App Store Connect API 키 (Codemagic 이름) | `maeum_book_asc` | 팀 전체 (한 번만) |
 | 배포 인증서 | Apple Distribution | 팀 전체 (1년마다 갱신) |
-| 번들 ID | `com.lunchpick.app` (업로드 후에는 바꿀 수 없음) | 이 앱 |
-| 프로비저닝 프로파일 | `LunchPick AppStore` → Codemagic 참조 이름 `lunchpick_appstore` | 이 앱 |
+| 번들 ID | `com.menudraw.app` (업로드 후에는 바꿀 수 없음) | 이 앱 |
+| 프로비저닝 프로파일 | `MenuDraw AppStore` → Codemagic 참조 이름 `menudraw_appstore` | 이 앱 |
 
 세 사이트를 오간다.
 
@@ -90,19 +90,19 @@ Codemagic → **Code signing identities → iOS certificates**에도 같은 것�
 
 ### B-1. 번들 ID 등록 (Identifiers)
 Apple Developer → **Identifiers** → **+** → **App IDs** → Continue → **App** → Continue
-→ Description `LunchPick`, Bundle ID **Explicit** `com.lunchpick.app` → Capabilities는 체크 없이 → Continue → **Register**
+→ Description `MenuDraw`, Bundle ID **Explicit** `com.menudraw.app` → Capabilities는 체크 없이 → Continue → **Register**
 
 ### B-2. 프로비저닝 프로파일 (Profiles)
 "이 인증서로 서명한, 이 번들 ID 앱을 App Store에 올려도 된다"는 허가서.
 
 Apple Developer → **Profiles** → **+** → Distribution의 **App Store Connect** → Continue
-→ App ID `com.lunchpick.app` → Continue → A-4의 **Apple Distribution** 인증서 선택 → Continue
-→ Provisioning Profile Name `LunchPick AppStore` → **Generate** (파일은 받지 않아도 됨, B-5에서 Codemagic이 가져감)
+→ App ID `com.menudraw.app` → Continue → A-4의 **Apple Distribution** 인증서 선택 → Continue
+→ Provisioning Profile Name `MenuDraw AppStore` → **Generate** (파일은 받지 않아도 됨, B-5에서 Codemagic이 가져감)
 
 ### B-3. App Store Connect에 앱 만들기
 App Store Connect → **앱** → **+** → **신규 앱**
 - 플랫폼 iOS, 이름 `오늘 뭐 먹지` (App Store 전체에서 겹치면 안 됨. 쓰이고 있으면 `오늘 뭐 먹지 - 점심 뽑기` 등)
-- 기본 언어 한국어, 번들 ID `com.lunchpick.app` (B-1을 해야 목록에 나옴), SKU `menu-random`, 사용자 액세스 전체 액세스 → 생성
+- 기본 언어 한국어, 번들 ID `com.menudraw.app` (B-1을 해야 목록에 나옴), SKU `menu-random`, 사용자 액세스 전체 액세스 → 생성
 - 만든 뒤 **앱 정보 → 일반 정보 → Apple ID**(숫자)를 `codemagic.yaml`의 `APP_STORE_APPLE_ID`에 넣는다
 
 ### B-4. Codemagic에 앱 추가
@@ -111,7 +111,7 @@ Codemagic → **Apps** → **Add application** → GitHub → 저장소 `cwi112/
 
 ### B-5. 프로파일 가져오기
 Codemagic → Personal Account(또는 Team) → **Code signing identities** → **iOS provisioning profiles**
-→ **Fetch profiles** → `LunchPick AppStore` 체크 → Reference name `lunchpick_appstore` → Save
+→ **Fetch profiles** → `MenuDraw AppStore` 체크 → Reference name `menudraw_appstore` → Save
 - 목록에 인증서 연결이 정상(초록)이어야 한다. 경고가 뜨면 A-4 인증서가 Codemagic에 없거나 다른 인증서로 프로파일을 만든 것
 
 ### B-6. 웹훅 확인
