@@ -7,7 +7,7 @@
 ## 기능
 
 - 메뉴 추가 (앞뒤 공백 제거, 빈 이름·중복 거절, 최대 20자)
-- 메뉴 이름 수정 (줄이나 연필 버튼을 누르면 고치기 창, 빈 이름·중복은 창 안에서 이유 표시)
+- 메뉴 이름 수정: 줄이나 연필 버튼을 누르면 그 자리가 입력칸으로 바뀜 (✓·완료로 저장, ✕로 취소, 빈 이름·중복은 칸 아래에 이유 표시)
 - 메뉴 삭제 (옆으로 밀기 또는 휴지통 버튼), 삭제 직후 되돌리기
 - 메뉴 뽑기: 슬롯머신처럼 이름이 위에서 아래로 굴러 내려오다 점점 느려져 결과에서 멈추고(버튼의 3D 주사위도 함께 데굴데굴 굴러 멈춤), 뽑힌 메뉴는 목록에서 강조된다
 - 바로 전에 뽑힌 메뉴는 연달아 나오지 않는다 (메뉴가 둘 이상일 때)
@@ -22,7 +22,7 @@
 |---|---|
 | 언어·프레임워크 | Dart 3.14, Flutter 3.50 (FVM으로 버전 고정) |
 | 플랫폼 | 안드로이드 (Kotlin 빌드 스크립트), iOS |
-| 화면 | Material 3 (`material_ui` 패키지), Pretendard 글꼴, 다크 모드 |
+| 화면 | Material 3 (`material_ui` 패키지), Pretendard 글꼴, Lucide 아이콘, 다크 모드 |
 | 상태 관리 | `ChangeNotifier` + `ListenableBuilder` (외부 상태 관리 패키지 없음) |
 | 저장 | `shared_preferences` (기기 안에만 저장, 외부 전송 없음) |
 | 테스트 | `flutter_test` — 추가·삭제·저장, 뽑기 규칙, 화면 흐름, 라이선스 등록 |
@@ -35,7 +35,7 @@ lib/
 ├─ core/                      화면과 무관하게 재사용하는 것
 │  ├─ theme/                  색·글꼴, 입력칸 모양
 │  ├─ utils/                  글꼴·그림 라이선스 등록
-│  └─ widgets/                AppCard · EmojiImage · RollingDice · EmptyView · TextInputDialog
+│  └─ widgets/                AppCard · EmojiImage · RollingDice · EmptyView · InlineTextEditor · ActionSheet
 ├─ menu/
 │  └─ menu_store.dart         메뉴 목록·저장·뽑기 규칙 (화면 코드 없음)
 └─ ui/home/
@@ -58,7 +58,7 @@ lib/
 입력칸 밖을 누르면 키보드가 내려가지만, 추가 버튼은 입력칸의 일부(`TextFieldTapRegion`)로 묶어 눌러도 키보드가 유지됩니다.
 
 **4. 공통 컴포넌트**
-카드(`AppCard`), 이모지 그림(`EmojiImage`), 3D로 굴러가는 주사위(`RollingDice`), 빈 화면 안내(`EmptyView`), 한 줄 입력 창(`TextInputDialog`)을 공통 위젯으로 두어 화면마다 같은 모양을 씁니다.
+카드(`AppCard`), 이모지 그림(`EmojiImage`), 3D로 굴러가는 주사위(`RollingDice`), 빈 화면 안내(`EmptyView`), 제자리 입력칸(`InlineTextEditor`), 아래에서 올라오는 메뉴(`ActionSheet`)를 공통 위젯으로 두어 화면마다 같은 모양을 씁니다.
 색은 테마의 기준색 하나에서 만들어 모든 화면이 같이 바뀝니다.
 
 **5. 한 화면 스크롤**
@@ -78,6 +78,7 @@ iOS 배포(Codemagic → TestFlight): [docs/DEPLOY.md](docs/DEPLOY.md)
 ## 출처
 
 - 그림·앱 아이콘: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT 라이선스
+- UI 아이콘: [Lucide](https://lucide.dev) (`lucide_icons_flutter`) — ISC 라이선스 (일부 Feather 유래 아이콘은 MIT)
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) — SIL 오픈 폰트 라이선스
 
-두 라이선스 원문은 앱 안 "오픈소스 라이선스" 화면에서 볼 수 있습니다.
+라이선스 원문은 모두 앱 안 "오픈소스 라이선스" 화면에서 볼 수 있습니다.

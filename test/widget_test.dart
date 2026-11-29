@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:menu_random/core/theme/app_theme.dart';
 import 'package:menu_random/core/utils/asset_licenses.dart';
+import 'package:menu_random/core/widgets/inline_text_editor.dart';
 import 'package:menu_random/core/widgets/rolling_dice.dart';
 import 'package:menu_random/menu/menu_store.dart';
 import 'package:menu_random/ui/home/home_page.dart';
@@ -169,7 +170,8 @@ void main() {
 
     await tester.showKeyboard(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '김밥');
-    await tester.tap(find.byTooltip('추가'));
+    await tester.pump(); // 글자가 들어가면 추가 버튼이 켜진다
+    await tester.tap(find.text('추가'));
     await tester.pump();
     expect(store.items, ['김밥']);
     expect(inputFocused(), isTrue);
@@ -211,7 +213,7 @@ void main() {
     expect(find.text('되돌리기'), findsNothing);
   });
 
-  testWidgets('수정 버튼으로 이름을 고치고, 중복이면 창에 이유를 보여 준다', (tester) async {
+  testWidgets('수정 버튼을 누르면 그 자리가 입력칸으로 바뀌고, 중복이면 이유를 보여 준다', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -226,25 +228,60 @@ void main() {
       ),
     );
 
-    // 두 번째 메뉴의 수정 버튼
+    // 두 번째 메뉴의 수정 버튼 → 별도 창 없이 그 줄이 입력칸으로
     await tester.tap(find.byTooltip('수정').at(1));
     await tester.pumpAndSettle();
-    expect(find.text('메뉴 이름 고치기'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    final field = find.descendant(
+      of: find.byType(InlineTextEditor),
+      matching: find.byType(TextField),
+    );
+    expect(field, findsOneWidget);
+    expect(tester.widget<TextField>(field).controller!.text, '우동');
 
-    // 중복 → 창이 그대로, 이유 표시
-    final field = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
+    // 중복 → 입력칸 그대로, 이유 표시
     await tester.enterText(field, '라면');
-    await tester.tap(find.text('저장'));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('이미 있는 메뉴예요'), findsOneWidget);
     expect(store.items, ['라면', '우동']);
 
-    // 고쳐서 저장 → 창 닫힘, 목록 반영
+    // 고쳐서 저장(✓) → 입력칸이 닫히고 목록 반영
     await tester.enterText(field, '냉모밀');
-    await tester.tap(find.text('저장'));
+    await tester.tap(find.byTooltip('저장'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(InlineTextEditor), findsNothing);
     expect(store.items, ['라면', '냉모밀']);
-    expect(find.text('냉모밀'), findsOneWidget);
+
+    // 다시 열고 취소(✕) → 바뀌지 않음
+    await tester.tap(find.byTooltip('수정').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, '짬뽕');
+    await tester.tap(find.byTooltip('취소'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InlineTextEditor), findsNothing);
+    expect(store.items, ['라면', '냉모밀']);
+  });
+
+  testWidgets('오른쪽 위 더 보기 → 시트에서 기본 메뉴 채우기', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = await newStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(store: store),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('더 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('오픈소스 라이선스'), findsOneWidget);
+    await tester.tap(find.text('기본 메뉴 채우기').last);
+    await tester.pumpAndSettle();
+    expect(store.items.length, MenuStore.samples.length);
+    expect(find.text('오픈소스 라이선스'), findsNothing, reason: '누르면 시트가 닫힘');
   });
 }

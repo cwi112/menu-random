@@ -34,15 +34,29 @@ abstract final class AppTheme {
           color: scheme.onSurface,
         ),
       ),
+      // 입력칸: 배경색 없이(화면 배경과 같게) 얇은 테두리만. 누르면 테두리가 기준색으로.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainer,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
+        fillColor: background,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: _outline(scheme.outlineVariant),
+        enabledBorder: _outline(scheme.outlineVariant),
+        focusedBorder: _outline(scheme.primary, width: 1.5),
+        errorBorder: _outline(scheme.error),
+        focusedErrorBorder: _outline(scheme.error, width: 1.5),
+      ),
+      // 아래에서 올라오는 시트(메뉴 등)
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: background,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
       ),
       snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     );
   }
+
+  static OutlineInputBorder _outline(Color color, {double width = 1}) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color, width: width),
+  );
 }

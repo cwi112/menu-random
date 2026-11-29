@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
 import '../../core/widgets/emoji_image.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/rolling_dice.dart';
-import '../../core/widgets/text_input_dialog.dart';
+import '../../core/widgets/action_sheet.dart';
 import '../../menu/menu_store.dart';
 import 'widgets/menu_input.dart';
 import 'widgets/menu_tile.dart';
@@ -58,18 +60,42 @@ class _HomePageState extends State<HomePage> {
     return result;
   }
 
-  void _edit(int index) {
-    showTextInputDialog(
+  /// 그 자리에서 고치는 중인 메뉴의 순번. 아니면 null. (한 번에 한 줄만)
+  int? _editingIndex;
+
+  void _startEdit(int index) => setState(() => _editingIndex = index);
+
+  void _endEdit() => setState(() => _editingIndex = null);
+
+  String? _submitEdit(int index, String text) {
+    final error = _nameError(_store.rename(index, text));
+    if (error == null) _endEdit();
+    return error;
+  }
+
+  void _openMenu(bool hasMenus) {
+    showActionSheet(
       context,
-      title: '메뉴 이름 고치기',
-      initial: _store.items[index],
-      hint: '메뉴 이름',
-      maxLength: MenuStore.maxNameLength,
-      onSubmit: (text) => _nameError(_store.rename(index, text)),
+      actions: [
+        SheetAction(icon: LucideIcons.sparkles, label: '기본 메뉴 채우기', onTap: _store.fillSamples),
+        SheetAction(
+          icon: LucideIcons.trash2,
+          label: '메뉴 모두 지우기',
+          destructive: true,
+          enabled: hasMenus,
+          onTap: _confirmClear,
+        ),
+        SheetAction(
+          icon: LucideIcons.info,
+          label: '오픈소스 라이선스',
+          onTap: () => showLicensePage(context: context, applicationName: '메뉴 뽑기'),
+        ),
+      ],
     );
   }
 
   void _delete(int index) {
+    _editingIndex = null;
     final name = _store.removeAt(index);
     _toast(
       '‘$name’을(를) 지웠어요',
@@ -116,19 +142,16 @@ class _HomePageState extends State<HomePage> {
           appBar: AppBar(
             title: const Text('오늘 뭐 먹지?'),
             actions: [
-              PopupMenuButton<void>(
-                itemBuilder: (context) => [
-                  PopupMenuItem(onTap: _store.fillSamples, child: const Text('기본 메뉴 채우기')),
-                  PopupMenuItem(
-                    enabled: items.isNotEmpty,
-                    onTap: _confirmClear,
-                    child: const Text('메뉴 모두 지우기'),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: IconButton(
+                  tooltip: '더 보기',
+                  onPressed: () => _openMenu(items.isNotEmpty),
+                  icon: const Icon(LucideIcons600.ellipsis, size: 22),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
                   ),
-                  PopupMenuItem(
-                    onTap: () => showLicensePage(context: context, applicationName: '메뉴 뽑기'),
-                    child: const Text('오픈소스 라이선스'),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -174,7 +197,10 @@ class _HomePageState extends State<HomePage> {
                       index: i,
                       name: items[i],
                       picked: !_rolling && items[i] == _store.lastPick,
-                      onEdit: () => _edit(i),
+                      editing: _editingIndex == i,
+                      onEditStart: () => _startEdit(i),
+                      onEditSubmit: (text) => _submitEdit(i, text),
+                      onEditCancel: _endEdit,
                       onDelete: () => _delete(i),
                     ),
                   ),

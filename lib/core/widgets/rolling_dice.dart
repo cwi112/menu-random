@@ -27,9 +27,9 @@ class RollingDice extends StatefulWidget {
 }
 
 class _RollingDiceState extends State<RollingDice> with SingleTickerProviderStateMixin {
-  // 멈춰 있을 때도 세 면이 보이도록 살짝 기울인 자세.
-  static const double _restX = 0.45;
-  static const double _restY = 0.6;
+  // 멈춰 있을 때는 한 면이 정면을 보게 한다. (굴러서 멈출 때도 90° 단위로 끝나 늘 정면)
+  static const double _restX = 0;
+  static const double _restY = 0;
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -111,7 +111,7 @@ class _Cube extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         for (final (pips, place, normal) in faces)
-          if (_facing(normal) case final light when light > 0)
+          if (_facing(normal) case final light when light > 0.01) // 옆면이 선처럼 비치지 않게 거의 안 보이는 면은 뺀다
             Transform(
               alignment: Alignment.center,
               transform: cube.multiplied(place),
