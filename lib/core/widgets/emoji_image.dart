@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// 앱에서 쓰는 이모지 그림 (Microsoft Fluent Emoji 3D, MIT).
 enum AppEmoji {
   plate('assets/images/plate.png'),
-  bento('assets/images/bento.png'),
-  dice('assets/images/dice.png');
+  bento('assets/images/bento.png');
 
   const AppEmoji(this.asset);
 

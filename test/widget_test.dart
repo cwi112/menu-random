@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:menu_random/core/theme/app_theme.dart';
 import 'package:menu_random/core/utils/asset_licenses.dart';
+import 'package:menu_random/core/widgets/rolling_dice.dart';
 import 'package:menu_random/menu/menu_store.dart';
 import 'package:menu_random/ui/home/home_page.dart';
 import 'package:menu_random/ui/home/widgets/slot_reel.dart';
@@ -107,16 +108,23 @@ void main() {
     await tester.pump();
     expect(find.text('메뉴 목록 1개'), findsOneWidget);
 
+    // 주사위 면들의 3D 변환 (굴러가면 바뀐다)
+    List<Matrix4> diceFaces() => tester
+        .widgetList<Transform>(
+          find.descendant(of: find.byType(RollingDice), matching: find.byType(Transform)),
+        )
+        .map((t) => t.transform)
+        .toList();
+    final before = diceFaces();
+    expect(before, isNotEmpty);
+
     await tester.tap(find.text('메뉴 뽑기'));
     await tester.pump();
     expect(find.text('두구두구…'), findsOneWidget);
 
-    // 도는 중: 주사위가 회전하고, 버튼을 또 눌러도 새로 뽑지 않는다.
+    // 도는 중: 주사위가 굴러가고, 버튼을 또 눌러도 새로 뽑지 않는다.
     await tester.pump(const Duration(milliseconds: 300));
-    final dice = tester.widget<RotationTransition>(
-      find.descendant(of: find.byType(FilledButton), matching: find.byType(RotationTransition)),
-    );
-    expect(dice.turns.value, greaterThan(0));
+    expect(diceFaces(), isNot(equals(before)));
     await tester.tap(find.text('메뉴 뽑기'));
     await tester.pump();
     expect(find.text('두구두구…'), findsOneWidget);

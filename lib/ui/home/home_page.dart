@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/emoji_image.dart';
 import '../../core/widgets/empty_view.dart';
-import '../../core/widgets/spinning_emoji.dart';
+import '../../core/widgets/rolling_dice.dart';
 import '../../menu/menu_store.dart';
 import 'widgets/menu_input.dart';
 import 'widgets/menu_tile.dart';
@@ -177,12 +177,7 @@ class _HomePageState extends State<HomePage> {
                   : _rolling
                   ? () {}
                   : _pick,
-              icon: SpinningEmoji(
-                AppEmoji.dice,
-                size: 28,
-                spinning: _rolling,
-                duration: SlotReel.defaultDuration,
-              ),
+              icon: RollingDice(size: 30, rolling: _rolling, duration: SlotReel.defaultDuration),
               label: const Text('메뉴 뽑기'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
