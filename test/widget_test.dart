@@ -111,6 +111,16 @@ void main() {
     await tester.pump();
     expect(find.text('두구두구…'), findsOneWidget);
 
+    // 도는 중: 주사위가 회전하고, 버튼을 또 눌러도 새로 뽑지 않는다.
+    await tester.pump(const Duration(milliseconds: 300));
+    final dice = tester.widget<RotationTransition>(
+      find.descendant(of: find.byType(FilledButton), matching: find.byType(RotationTransition)),
+    );
+    expect(dice.turns.value, greaterThan(0));
+    await tester.tap(find.text('메뉴 뽑기'));
+    await tester.pump();
+    expect(find.text('두구두구…'), findsOneWidget);
+
     await tester.pump(SlotReel.defaultDuration);
     await tester.pumpAndSettle();
     expect(find.text('오늘 점심은'), findsOneWidget);

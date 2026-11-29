@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/widgets/emoji_image.dart';
 import '../../core/widgets/empty_view.dart';
+import '../../core/widgets/spinning_emoji.dart';
 import '../../menu/menu_store.dart';
 import 'widgets/menu_input.dart';
 import 'widgets/menu_tile.dart';
 import 'widgets/pick_card.dart';
+import 'widgets/slot_reel.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -169,8 +171,18 @@ class _HomePageState extends State<HomePage> {
           bottomNavigationBar: SafeArea(
             minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
             child: FilledButton.icon(
-              onPressed: items.isEmpty || _rolling ? null : _pick,
-              icon: const EmojiImage(AppEmoji.dice, size: 28),
+              // 도는 동안에는 색은 그대로 두고 누름만 무시한다. (회색이 되면 주사위가 안 보임)
+              onPressed: items.isEmpty
+                  ? null
+                  : _rolling
+                  ? () {}
+                  : _pick,
+              icon: SpinningEmoji(
+                AppEmoji.dice,
+                size: 28,
+                spinning: _rolling,
+                duration: SlotReel.defaultDuration,
+              ),
               label: const Text('메뉴 뽑기'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
