@@ -171,7 +171,7 @@ void main() {
     await tester.showKeyboard(find.byType(TextField));
     await tester.enterText(find.byType(TextField), '김밥');
     await tester.pump(); // 글자가 들어가면 추가 버튼이 켜진다
-    await tester.tap(find.byTooltip('추가'));
+    await tester.tap(find.text('추가'));
     await tester.pump();
     expect(store.items, ['김밥']);
     expect(inputFocused(), isTrue);
@@ -214,7 +214,7 @@ void main() {
     expect(find.text('되돌리기'), findsNothing);
   });
 
-  testWidgets('수정 버튼을 누르면 그 자리가 입력칸으로 바뀌고, 중복이면 이유를 보여 준다', (tester) async {
+  testWidgets('수정 버튼을 누르면 그 자리가 입력칸으로 바뀌고, 중복이면 그냥 닫히고 빈 이름이면 이유를 보여 준다', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -240,11 +240,21 @@ void main() {
     expect(field, findsOneWidget);
     expect(tester.widget<TextField>(field).controller!.text, '우동');
 
-    // 중복 → 입력칸 그대로, 이유 표시
+    // 다른 메뉴와 같은 이름 → 바꾸지 않고 그냥 닫힘
     await tester.enterText(field, '라면');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.text('이미 있는 메뉴예요'), findsOneWidget);
+    expect(find.byType(InlineTextEditor), findsNothing);
+    expect(find.text('이미 있는 메뉴예요'), findsNothing);
+    expect(store.items, ['라면', '우동']);
+
+    // 빈 이름 → 입력칸 그대로, 이유 표시
+    await tester.tap(find.byTooltip('수정').at(1));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, '  ');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('메뉴 이름을 입력해 주세요'), findsOneWidget);
     expect(store.items, ['라면', '우동']);
 
     // 고쳐서 저장(✓) → 입력칸이 닫히고 목록 반영

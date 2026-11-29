@@ -68,9 +68,13 @@ class _HomePageState extends State<HomePage> {
   void _endEdit() => setState(() => _editingIndex = null);
 
   String? _submitEdit(int index, String text) {
-    final error = _nameError(_store.rename(index, text));
-    if (error == null) _endEdit();
-    return error;
+    final result = _store.rename(index, text);
+    // 저장됐거나(그대로 저장 포함), 다른 메뉴와 이름이 같으면 → 바꾸지 않고 그냥 닫는다.
+    if (result == NameResult.ok || result == NameResult.duplicate) {
+      _endEdit();
+      return null;
+    }
+    return _nameError(result); // 빈 이름만 칸 아래에 이유 표시
   }
 
   void _openMenu(bool hasMenus) {
