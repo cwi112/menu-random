@@ -3,7 +3,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum AddResult { added, empty, duplicate }
+/// 메뉴 이름을 넣었을 때(추가 · 고치기)의 결과.
+enum NameResult { ok, empty, duplicate }
 
 /// 메뉴 목록과 뽑기 규칙. 목록은 기기 안(shared_preferences)에만 저장한다.
 class MenuStore extends ChangeNotifier {
@@ -38,13 +39,33 @@ class MenuStore extends ChangeNotifier {
   /// 마지막으로 뽑힌 메뉴. 아직 안 뽑았으면 null.
   String? lastPick;
 
-  AddResult add(String raw) {
+  NameResult add(String raw) {
     final name = raw.trim();
-    if (name.isEmpty) return AddResult.empty;
-    if (_items.contains(name)) return AddResult.duplicate;
+    final check = _check(name);
+    if (check != NameResult.ok) return check;
     _items.add(name);
     _changed();
-    return AddResult.added;
+    return NameResult.ok;
+  }
+
+  /// [index]번째 메뉴 이름을 고친다. 같은 이름 그대로면 아무것도 안 바꾸고 ok.
+  /// 방금 뽑힌 메뉴를 고치면 뽑힌 결과도 새 이름으로 바뀐다.
+  NameResult rename(int index, String raw) {
+    final name = raw.trim();
+    final old = _items[index];
+    if (name == old) return NameResult.ok;
+    final check = _check(name);
+    if (check != NameResult.ok) return check;
+    _items[index] = name;
+    if (lastPick == old) lastPick = name;
+    _changed();
+    return NameResult.ok;
+  }
+
+  NameResult _check(String name) {
+    if (name.isEmpty) return NameResult.empty;
+    if (_items.contains(name)) return NameResult.duplicate;
+    return NameResult.ok;
   }
 
   /// 지운 메뉴를 돌려준다. (되돌리기용)

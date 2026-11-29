@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/emoji_image.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/rolling_dice.dart';
+import '../../core/widgets/text_input_dialog.dart';
 import '../../menu/menu_store.dart';
 import 'widgets/menu_input.dart';
 import 'widgets/menu_tile.dart';
@@ -44,17 +45,28 @@ class _HomePageState extends State<HomePage> {
     HapticFeedback.mediumImpact();
   }
 
-  AddResult _add(String name) {
+  /// 이름이 거절된 이유. 괜찮으면 null. (추가 안내와 고치기 창이 같은 문구를 쓴다)
+  static String? _nameError(NameResult result) => switch (result) {
+    NameResult.duplicate => '이미 있는 메뉴예요',
+    NameResult.empty => '메뉴 이름을 입력해 주세요',
+    NameResult.ok => null,
+  };
+
+  NameResult _add(String name) {
     final result = _store.add(name);
-    switch (result) {
-      case AddResult.duplicate:
-        _toast('이미 있는 메뉴예요');
-      case AddResult.empty:
-        _toast('메뉴 이름을 입력해 주세요');
-      case AddResult.added:
-        break;
-    }
+    if (_nameError(result) case final error?) _toast(error);
     return result;
+  }
+
+  void _edit(int index) {
+    showTextInputDialog(
+      context,
+      title: '메뉴 이름 고치기',
+      initial: _store.items[index],
+      hint: '메뉴 이름',
+      maxLength: MenuStore.maxNameLength,
+      onSubmit: (text) => _nameError(_store.rename(index, text)),
+    );
   }
 
   void _delete(int index) {
@@ -162,6 +174,7 @@ class _HomePageState extends State<HomePage> {
                       index: i,
                       name: items[i],
                       picked: !_rolling && items[i] == _store.lastPick,
+                      onEdit: () => _edit(i),
                       onDelete: () => _delete(i),
                     ),
                   ),

@@ -8,7 +8,7 @@ class MenuInput extends StatefulWidget {
   const MenuInput({super.key, required this.onSubmit});
 
   /// 넣은 결과를 돌려주면, 추가됐을 때만 입력칸을 비운다.
-  final AddResult Function(String name) onSubmit;
+  final NameResult Function(String name) onSubmit;
 
   @override
   State<MenuInput> createState() => _MenuInputState();
@@ -26,7 +26,7 @@ class _MenuInputState extends State<MenuInput> {
   }
 
   void _submit() {
-    if (widget.onSubmit(_controller.text) == AddResult.added) _controller.clear();
+    if (widget.onSubmit(_controller.text) == NameResult.ok) _controller.clear();
     _focus.requestFocus();
   }
 

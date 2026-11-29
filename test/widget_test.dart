@@ -20,9 +20,9 @@ void main() {
   group('메뉴 목록', () {
     test('추가: 앞뒤 공백 제거, 빈 이름·중복 거절', () async {
       final store = await newStore();
-      expect(store.add('  김밥 '), AddResult.added);
-      expect(store.add('김밥'), AddResult.duplicate);
-      expect(store.add('   '), AddResult.empty);
+      expect(store.add('  김밥 '), NameResult.ok);
+      expect(store.add('김밥'), NameResult.duplicate);
+      expect(store.add('   '), NameResult.empty);
       expect(store.items, ['김밥']);
     });
 
@@ -52,6 +52,24 @@ void main() {
       });
       store.fillSamples();
       expect(store.items.length, MenuStore.samples.length);
+    });
+
+    test('이름 고치기: 자리 유지, 빈 이름·중복 거절, 뽑힌 결과도 따라 바뀜', () async {
+      final store = await newStore({
+        'menus': ['라면', '우동', '카레'],
+      });
+      store.lastPick = '우동';
+      expect(store.rename(1, ' 냉모밀 '), NameResult.ok);
+      expect(store.items, ['라면', '냉모밀', '카레']);
+      expect(store.lastPick, '냉모밀');
+
+      expect(store.rename(1, '라면'), NameResult.duplicate);
+      expect(store.rename(1, '  '), NameResult.empty);
+      expect(store.rename(1, '냉모밀'), NameResult.ok, reason: '그대로 저장은 괜찮음');
+      expect(store.items, ['라면', '냉모밀', '카레']);
+
+      final again = MenuStore(await SharedPreferences.getInstance());
+      expect(again.items, ['라면', '냉모밀', '카레'], reason: '고친 이름도 저장됨');
     });
   });
 
@@ -191,5 +209,42 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('되돌리기'), findsNothing);
+  });
+
+  testWidgets('수정 버튼으로 이름을 고치고, 중복이면 창에 이유를 보여 준다', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = await newStore({
+      'menus': ['라면', '우동'],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(store: store),
+      ),
+    );
+
+    // 두 번째 메뉴의 수정 버튼
+    await tester.tap(find.byTooltip('수정').at(1));
+    await tester.pumpAndSettle();
+    expect(find.text('메뉴 이름 고치기'), findsOneWidget);
+
+    // 중복 → 창이 그대로, 이유 표시
+    final field = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
+    await tester.enterText(field, '라면');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.text('이미 있는 메뉴예요'), findsOneWidget);
+    expect(store.items, ['라면', '우동']);
+
+    // 고쳐서 저장 → 창 닫힘, 목록 반영
+    await tester.enterText(field, '냉모밀');
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(store.items, ['라면', '냉모밀']);
+    expect(find.text('냉모밀'), findsOneWidget);
   });
 }
