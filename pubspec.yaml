@@ -2,7 +2,7 @@ name: menu_random
 description: 내가 등록한 메뉴 중에서 오늘 점심을 무작위로 골라 주는 앱.
 publish_to: 'none'
 
-version: 2.0.0+2
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0

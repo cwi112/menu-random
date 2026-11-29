@@ -72,6 +72,8 @@ fvm flutter test
 fvm dart run flutter_launcher_icons   # 앱 아이콘을 바꿨을 때만
 ```
 
+iOS 배포(Codemagic → TestFlight): [docs/DEPLOY.md](docs/DEPLOY.md)
+
 ## 출처
 
 - 그림·앱 아이콘: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) — MIT 라이선스
