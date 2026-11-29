@@ -1,4 +1,4 @@
-package com.jwi.menu_random
+package com.lunchpick.app
 
 import io.flutter.embedding.android.FlutterActivity
 

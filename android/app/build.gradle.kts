@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 val ciKeystore: String? = System.getenv("CM_KEYSTORE_PATH")
 
 android {
-    namespace = "com.jwi.menu_random"
+    namespace = "com.lunchpick.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.jwi.menu_random"
+        applicationId = "com.lunchpick.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
