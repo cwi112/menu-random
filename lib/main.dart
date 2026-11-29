@@ -1,23 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:launch_menu/food_form.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'app.dart';
+import 'core/utils/asset_licenses.dart';
+import 'menu/menu_store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  AssetLicenses.register();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(MenuApp(store: MenuStore(prefs)));
 }
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const FoodForm(title: '오늘 뭐 먹지?'),
-    );
-  }
-}
-

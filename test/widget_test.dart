@@ -1,30 +1,118 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:menu_random/core/theme/app_theme.dart';
+import 'package:menu_random/core/utils/asset_licenses.dart';
+import 'package:menu_random/menu/menu_store.dart';
+import 'package:menu_random/ui/home/home_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:launch_menu/main.dart';
+Future<MenuStore> newStore([Map<String, Object> saved = const {}]) async {
+  SharedPreferences.setMockInitialValues(saved);
+  return MenuStore(await SharedPreferences.getInstance(), random: Random(1));
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('메뉴 목록', () {
+    test('추가: 앞뒤 공백 제거, 빈 이름·중복 거절', () async {
+      final store = await newStore();
+      expect(store.add('  김밥 '), AddResult.added);
+      expect(store.add('김밥'), AddResult.duplicate);
+      expect(store.add('   '), AddResult.empty);
+      expect(store.items, ['김밥']);
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    test('저장한 목록을 다시 불러온다', () async {
+      final store = await newStore({
+        'menus': ['라면', '우동'],
+      });
+      expect(store.items, ['라면', '우동']);
+      store.add('카레');
+      final again = MenuStore(await SharedPreferences.getInstance());
+      expect(again.items, ['라면', '우동', '카레']);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    test('지우기와 되돌리기', () async {
+      final store = await newStore({
+        'menus': ['a', 'b', 'c'],
+      });
+      final removed = store.removeAt(1);
+      expect(store.items, ['a', 'c']);
+      store.insertAt(1, removed);
+      expect(store.items, ['a', 'b', 'c']);
+    });
+
+    test('기본 메뉴 채우기는 겹치지 않게 더한다', () async {
+      final store = await newStore({
+        'menus': ['김치찌개'],
+      });
+      store.fillSamples();
+      expect(store.items.length, MenuStore.samples.length);
+    });
+  });
+
+  group('뽑기', () {
+    test('빈 목록이면 null', () async {
+      expect((await newStore()).pick(), isNull);
+    });
+
+    test('바로 전에 뽑힌 메뉴는 연달아 나오지 않는다', () async {
+      final store = await newStore({
+        'menus': ['a', 'b'],
+      });
+      var prev = store.pick();
+      for (var i = 0; i < 20; i++) {
+        final next = store.pick();
+        expect(next, isNot(prev));
+        prev = next;
+      }
+    });
+
+    test('메뉴가 하나면 그것만 나온다', () async {
+      final store = await newStore({
+        'menus': ['a'],
+      });
+      expect([store.pick(), store.pick()], ['a', 'a']);
+    });
+  });
+
+  test('글꼴·그림 라이선스 등록', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    AssetLicenses.register();
+    final packages = await LicenseRegistry.licenses.expand((e) => e.packages).toSet();
+    for (final (name, _) in AssetLicenses.entries) {
+      expect(packages, contains(name));
+    }
+  });
+
+  testWidgets('메뉴를 채우고 뽑으면 결과가 보인다', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = await newStore();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: HomePage(store: store),
+      ),
+    );
+    expect(find.text('아직 메뉴가 없어요'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '마라탕');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
+    expect(find.text('메뉴 목록 1개'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('메뉴 뽑기'));
+    await tester.pump();
+    expect(find.text('두구두구…'), findsOneWidget);
+
+    await tester.pump(HomePage.rollDuration + HomePage.rollTick);
+    await tester.pumpAndSettle();
+    expect(find.text('오늘 점심은'), findsOneWidget);
+    expect(find.text('마라탕!'), findsOneWidget);
   });
 }

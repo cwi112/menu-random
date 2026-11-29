@@ -42,3 +42,17 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# FVM Version Cache
+.fvm/
+
+# 환경 값(.env): 로컬·CI에서만 만들고 절대 올리지 않는다. 형식은 .env.example
+.env
+.env.*
+!.env.example
+/ios/Flutter/Env.xcconfig
+
+# 서명 키
+key.properties
+**/*.keystore
+**/*.jks
