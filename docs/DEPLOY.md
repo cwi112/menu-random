@@ -15,7 +15,7 @@ v1.0.0 태그 push ──▶ Codemagic: 테스트 → IPA 빌드(서명) → App
 | App Store Connect API 키 (Codemagic 이름) | `maeum_book_asc` | 팀 전체 (한 번만) |
 | 배포 인증서 | Apple Distribution | 팀 전체 (1년마다 갱신) |
 | 번들 ID | `com.menudraw.app` (업로드 후에는 바꿀 수 없음) | 이 앱 |
-| 프로비저닝 프로파일 | `MenuDraw AppStore` → Codemagic 참조 이름 `menudraw_appstore` | 이 앱 |
+| 프로비저닝 프로파일 | `MenuDraw` → Codemagic 참조 이름 `menudraw` | 이 앱 |
 
 세 사이트를 오간다.
 
@@ -97,7 +97,7 @@ Apple Developer → **Identifiers** → **+** → **App IDs** → Continue → *
 
 Apple Developer → **Profiles** → **+** → Distribution의 **App Store Connect** → Continue
 → App ID `com.menudraw.app` → Continue → A-4의 **Apple Distribution** 인증서 선택 → Continue
-→ Provisioning Profile Name `MenuDraw AppStore` → **Generate** (파일은 받지 않아도 됨, B-5에서 Codemagic이 가져감)
+→ Provisioning Profile Name `MenuDraw` → **Generate** (파일은 받지 않아도 됨, B-5에서 Codemagic이 가져감)
 
 ### B-3. App Store Connect에 앱 만들기
 App Store Connect → **앱** → **+** → **신규 앱**
@@ -111,7 +111,7 @@ Codemagic → **Apps** → **Add application** → GitHub → 저장소 `cwi112/
 
 ### B-5. 프로파일 가져오기
 Codemagic → Personal Account(또는 Team) → **Code signing identities** → **iOS provisioning profiles**
-→ **Fetch profiles** → `MenuDraw AppStore` 체크 → Reference name `menudraw_appstore` → Save
+→ **Fetch profiles** → `MenuDraw` 체크 → Reference name `menudraw` → Save
 - 목록에 인증서 연결이 정상(초록)이어야 한다. 경고가 뜨면 A-4 인증서가 Codemagic에 없거나 다른 인증서로 프로파일을 만든 것
 
 ### B-6. 웹훅 확인
