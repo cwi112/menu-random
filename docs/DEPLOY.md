@@ -106,7 +106,7 @@ App Store Connect → **앱** → **+** → **신규 앱**
 - 만든 뒤 **앱 정보 → 일반 정보 → Apple ID**(숫자)를 `codemagic.yaml`의 `APP_STORE_APPLE_ID`에 넣는다
 
 ### B-4. Codemagic에 앱 추가
-Codemagic → **Apps** → **Add application** → GitHub → 저장소 `cwi112/menu-random` → 프로젝트 종류 **Flutter App**
+Codemagic → **Apps** → **Add application** → GitHub → 저장소 `cwi112/app-menu-random` → 프로젝트 종류 **Flutter App**
 → 설정 방식은 **codemagic.yaml** 사용
 
 ### B-5. 프로파일 가져오기
@@ -117,7 +117,7 @@ Codemagic → Personal Account(또는 Team) → **Code signing identities** → 
 ### B-6. 웹훅 확인
 태그 push 소식이 Codemagic에 가야 빌드가 자동으로 시작된다. B-4를 하면 보통 자동으로 생긴다.
 ```powershell
-gh api repos/cwi112/menu-random/hooks --jq '.[].config.url'
+gh api repos/cwi112/app-menu-random/hooks --jq '.[].config.url'
 ```
 `api.codemagic.io/hooks/...`가 없으면 Codemagic → 앱 설정 → **Webhooks** → Update webhook
 

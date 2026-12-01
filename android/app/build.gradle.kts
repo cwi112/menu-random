@@ -8,7 +8,7 @@ plugins {
 }
 
 // 서명 키: 로컬은 android/key.properties(Git 제외), Codemagic은 환경 변수(CM_KEYSTORE_*).
-// 둘 다 없으면 디버그 키로 서명한다. (키 원본은 C:\Users\dnjsd\keys\menu-random)
+// 둘 다 없으면 디버그 키로 서명한다. (키 원본은 C:\Users\dnjsd\keys\app-menu-random)
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) load(FileInputStream(keystorePropertiesFile))
